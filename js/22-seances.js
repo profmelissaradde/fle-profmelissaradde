@@ -172,7 +172,7 @@ function seanceLigneHTML(s, opts){
   const recap = opts.recap && s.reservedBy && !s.isExperimental
     ? `<span class="seance-detail">${s.vocab ? 'Vocabulaire ✓' : 'Vocabulaire à ajouter'} · ${s.recordingUrl ? 'Enregistrement ✓' : 'Enregistrement à ajouter'}</span>` : '';
   return `<li><button type="button" class="seance-row${opts.sansEleve ? ' no-who' : ''}" onclick="seanceOuvrir('${s.id}')">
-    <span class="seance-when">${opts.heureSeule ? fmtHeure(s.date) : fmtSlotDate(s.date)}<span class="tp-dim"> · ${s.duree || 45} min</span></span>
+    <span class="seance-when">${opts.heureSeule ? fmtHeure(s.date) : fmtSlotDate(s.date)}<span class="tp-dim"> · ${s.duree || 45} min${s.isPack && typeof forfaitPoids === 'function' && forfaitPoids(s) > 1 ? ` · ${forfaitPoids(s)} séances` : ''}</span></span>
     ${opts.sansEleve ? '' : `<span class="seance-who">${qui}</span>`}
     <span class="seance-meta">${opts.label ? `<span class="badge ${opts.ton ? 'badge-' + opts.ton : ''}">${opts.label}</span>` : seanceBadgeHTML(s)}${s.reservedBy ? ` <span class="tp-dim">${seanceTypeLabel(s)}</span>` : ''}${extra}${recap}</span>
     <span class="seance-go" aria-hidden="true">›</span></button>${opts.zoom && seanceZoomOuvert(s) ? `<button type="button" class="btn btn-sm seance-zoom" onclick="profOuvrirZoom('${s.id}')">Ouvrir Zoom</button>` : ''}</li>`;
@@ -261,6 +261,7 @@ function seanceFicheHTML(s, evs){
       ? (s.paymentStatus === 'paid' ? '<span class="badge badge-success">Payé</span>' : '<span class="badge badge-warning">Paiement en attente</span>') : '';
     parts.push(seanceSection('Élève', `<p class="sheet-line"><b>${esc(s.reservedName || 'Élève')}</b>${s.reservedEmail ? ` <span class="tp-dim">· ${esc(s.reservedEmail)}</span>` : ''}</p>
       <p class="sheet-line">${esc(forfait)}${decompte ? ` · <b>${decompte}</b>` : ''} ${paiement}</p>
+      ${typeof forfaitPoidsHTML === 'function' ? forfaitPoidsHTML(s) : ''}
       ${eleve ? `<div class="btn-row"><button type="button" class="btn btn-ghost btn-sm" onclick="seanceFermer(); openAdminStudentSection('${eleve.id}','cours')">Ouvrir la fiche de l'élève</button></div>` : ''}`));
   }
 

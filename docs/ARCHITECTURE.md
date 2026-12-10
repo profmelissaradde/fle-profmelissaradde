@@ -62,6 +62,7 @@ Aucune donnée existante n'est déplacée ni convertie. Revenir à la version pr
 | `config/temas.themes.{id}` | parcours (mode, seuil), ordre, attribution, couleur, archiveLe | professeure |
 | `config/temasCalendrier.periodes.{id}.eleves` | élèves autorisés à répondre (thème attribué à une sélection) | application de la professeure |
 | `eleves/{uid}` | prenom, nom, nomAffiche, telephone, whatsappCode, timezone, avatar, langue, objectifs, preferences, notifications, apparence, profilMaj | l'élève (champs contrôlés par les règles) |
+| `disponibilites/{id}.nbSeances` | nombre de séances du forfait que compte le cours (1 à 4 ; absent = 1). Un cours de 2 h = 2 séances | professeure (fiche séance ou création du forfait) |
 | `ressources/{id}` | titre, url (https), type, description, niveaux, publie, ordre | professeure |
 | `suiviEleves/{uid}` | objectifs, difficultés, notes privées | professeure (jamais lisible par l'élève) |
 | `journal/{id}` | type, message, details, par, parNom, ts | tout compte connecté, en ajout seul ; lecture professeure ; ni modification ni suppression |
