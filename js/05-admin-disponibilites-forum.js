@@ -801,7 +801,9 @@ function packFormHTML(){
     <p class="page-intro">Les séances sont réservées directement pour l'élève et rattachées à son forfait en cours. Laisse vides les dates que tu n'utilises pas.</p>
     <div class="form-grid">
       <div class="field"><label for="pack-eleve">Élève</label><select id="pack-eleve" onchange="prefillPackCount()"><option value="">— Choisir un élève —</option>${packStudentOptions}</select></div>
-      <div class="field"><label for="pack-duree">Durée par séance (minutes)</label><input type="number" id="pack-duree" value="45" min="15" step="5" onchange="refreshRecurrencePreview('pack')"></div>
+      <div class="field"><label for="pack-duree">Durée de chaque cours (minutes)</label><input type="number" id="pack-duree" value="45" min="15" step="5" onchange="refreshRecurrencePreview('pack'); const p=document.getElementById('pack-poids'); if(p) p.value=forfaitPoidsSuggere(this.value); updatePackPriceHint();"></div>
+      <div class="field"><label for="pack-poids">Chaque cours compte pour</label><select id="pack-poids" onchange="updatePackPriceHint()">${Array.from({length: FORFAIT_POIDS_MAX}, (_,i)=>i+1).map(i=>`<option value="${i}">${i} séance${i>1?'s':''}</option>`).join('')}</select>
+        <p class="field-help">Un cours de 2 h = 2 séances du forfait.</p></div>
     </div>
     <h3 class="sub-title">1. Choisir le rythme</h3>
     <div class="form-grid">
@@ -1270,6 +1272,7 @@ function updatePackPriceHint(){
     const input = document.getElementById('pack-date-'+i);
     if(input && input.value) nb++;
   }
+  nb *= Math.max(1, parseInt(document.getElementById('pack-poids')?.value, 10) || 1);
   if(nb === 0){ el.innerHTML = ''; return; }
   const { total, remise, parcelamento } = calculerPrixForfait(nb);
   el.innerHTML = `
@@ -1301,6 +1304,8 @@ async function reserverPack(){
     );
     return;
   }
+
+  const poids = Math.min(FORFAIT_POIDS_MAX, Math.max(1, parseInt(document.getElementById('pack-poids')?.value, 10) || 1));
 
   const selectedStudent = studentsData.find(x=>x.id===eleveVal);
   if(!selectedStudent){
@@ -1361,11 +1366,11 @@ async function reserverPack(){
 
   if(
     pack.total &&
-    dates.length > remaining
+    dates.length * poids > remaining
   ){
     if(
       !confirm(
-        `Attention : ${name} n'a plus que ${remaining} séance(s) à réserver dans son forfait (les séances programmées et celles en anomalie sont déjà comptées), tu es sur le point d'en créer ${dates.length}. Continuer quand même ?`
+        `Attention : ${name} n'a plus que ${remaining} séance(s) à réserver dans son forfait (les séances programmées et celles en anomalie sont déjà comptées), tu es sur le point d'en créer ${dates.length * poids}${poids > 1 ? ` (${dates.length} cours de ${poids} séances)` : ''}. Continuer quand même ?`
       )
     ){
       return;
@@ -1390,6 +1395,7 @@ async function reserverPack(){
             reservedName: name,
             reservedEmail: email,
             isPack: true,
+            ...(poids > 1 ? {nbSeances: poids} : {}),
             ...(packId ? {packId} : {}),
             ts:
               firebase.firestore.FieldValue.serverTimestamp()
@@ -1400,7 +1406,7 @@ async function reserverPack(){
         dateISO,
         duree,
         name,
-        baseUsed + created + 1
+        baseUsed + created * poids + 1
       );
 
       created++;
@@ -1415,10 +1421,10 @@ async function reserverPack(){
       const updates = {
         'pack.used':
           (pack.used||0) +
-          created
+          created * poids
       };
       if(!pack.total){
-        updates['pack.total'] = created;
+        updates['pack.total'] = created * poids;
       }
       await db
         .collection('eleves')

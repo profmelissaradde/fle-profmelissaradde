@@ -36,6 +36,19 @@ const FORFAIT_ETATS = {
   programmee:     {label:'Programmée',            badge:'badge-info',    decompte:false, mobilise:true}
 };
 
+/* Poids d'une séance dans le forfait : un cours de 2 h peut compter pour 2 séances.
+   Le champ « nbSeances » (entier de 1 à 4) est fixé par la professeure ; absent, il vaut 1,
+   ce qui garde le décompte des séances existantes inchangé. */
+const FORFAIT_POIDS_MAX = 4;
+function forfaitPoids(s){
+  const n = Math.round(Number(s && s.nbSeances));
+  return n >= 1 ? Math.min(FORFAIT_POIDS_MAX, n) : 1;
+}
+/* Suggestion à partir de la durée : 1 séance par heure entamée au-delà de 90 min (120 min → 2). */
+function forfaitPoidsSuggere(duree){
+  const d = Number(duree) || 45;
+  return d >= 90 ? Math.min(FORFAIT_POIDS_MAX, Math.max(1, Math.round(d / 60))) : 1;
+}
 function forfaitPreuveRealisation(s){
   return !!((s.clickedByStudent && s.clickedByTeacher) || s.anomalieHandled || (s.vocab && s.recordingUrl));
 }
@@ -84,7 +97,8 @@ function forfaitBilan(eleve, slots, now){
   const total = Math.max(0, Number(pack.total) || 0);
   const seances = forfaitSeancesCourantes(eleve, slots).map(s => ({s, etat: forfaitEtatSeance(s, now)}))
     .sort((a,b) => new Date(a.s.date) - new Date(b.s.date));
-  const n = e => seances.filter(x => x.etat === e).length;
+  /* Chaque état compte en séances (poids), pas en créneaux : un cours de 2 h = 2 séances. */
+  const n = e => seances.filter(x => x.etat === e).reduce((t, x) => t + forfaitPoids(x.s), 0);
   const b = {
     total, seances,
     realisees: n('realisee'), decomptees: n('decomptee'), annulees: n('annulee'),
@@ -183,6 +197,41 @@ async function forfaitDecider(slotId, decision, motif){
   if(typeof loadPackSlotsByStudent === 'function') await loadPackSlotsByStudent();
   if(typeof SEANCES !== 'undefined') SEANCES.at = 0;
   return {ok:true};
+}
+/* Nombre de séances du forfait que représente un cours (fiche séance). */
+async function forfaitDefinirPoids(slotId, valeur){
+  if(!isTeacher) return {ok:false};
+  const n = Math.round(Number(valeur));
+  if(!(n >= 1 && n <= FORFAIT_POIDS_MAX)){ uiNotify(`Choisis un nombre entre 1 et ${FORFAIT_POIDS_MAX}.`, 'warning'); return {ok:false}; }
+  const ref = db.collection('disponibilites').doc(slotId);
+  let avant = 1;
+  try{
+    await db.runTransaction(async tx => {
+      const doc = await tx.get(ref);
+      if(!doc.exists) throw new Error('Séance introuvable.');
+      const s = doc.data();
+      avant = forfaitPoids(s);
+      const hist = Array.isArray(s.rescheduleHistory) ? s.rescheduleHistory.slice(-39) : [];
+      hist.push({ts: new Date().toISOString(), type: 'poids', avant, apres: n, by: 'teacher'});
+      tx.update(ref, {nbSeances: n, rescheduleHistory: hist});
+    });
+  }catch(e){ uiNotify("Le changement n'a pas pu être enregistré : " + (e && e.message ? e.message : e), 'error'); return {ok:false}; }
+  if(typeof journaliser === 'function') journaliser('seance', `Séance comptée pour ${n} séance(s) du forfait (avant : ${avant})`, {seance: slotId, avant, apres: n});
+  uiNotify(`Ce cours compte maintenant pour ${n} séance${n>1?'s':''} du forfait.`, 'success');
+  if(typeof loadPackSlotsByStudent === 'function') await loadPackSlotsByStudent();
+  if(typeof SEANCES !== 'undefined') SEANCES.at = 0;
+  if(typeof seanceRafraichir === 'function') await seanceRafraichir();
+  return {ok:true};
+}
+function forfaitPoidsHTML(s){
+  if(!s || !s.isPack) return '';
+  const p = forfaitPoids(s), sug = forfaitPoidsSuggere(s.duree);
+  const opts = Array.from({length: FORFAIT_POIDS_MAX}, (_,i)=>i+1).map(i => `<option value="${i}"${i===p?' selected':''}>${i} séance${i>1?'s':''}</option>`).join('');
+  const conseil = sug !== p && !s.nbSeances
+    ? `<div class="sheet-callout warning"><p>Ce cours dure ${Number(s.duree) || 45} min mais ne compte que pour ${p} séance du forfait.</p>
+        <div class="btn-row"><button type="button" class="btn btn-sm" onclick="forfaitDefinirPoids('${s.id}', ${sug})">Le compter pour ${sug} séances</button></div></div>` : '';
+  return `${conseil}<div class="field"><label for="poids-${s.id}">Ce cours compte pour</label>
+    <select id="poids-${s.id}" onchange="forfaitDefinirPoids('${s.id}', this.value)">${opts}</select></div>`;
 }
 /* Formulaire inline de décision (évite les fenêtres prompt()). */
 function forfaitDecisionFormHTML(s){
