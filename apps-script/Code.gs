@@ -626,6 +626,12 @@ function doPost(e) {
     if (data.action === "progPptxDownload") { requireTeacher_(authCtx); return handleProgPptxDownload_(data); }
     if (data.action === "progPptxDelete") { requireTeacher_(authCtx); return handleProgPptxDelete_(data); }
     if (data.action === "progPptxAudit") { requireTeacher_(authCtx); return handleProgPptxAudit_(data); }
+    // FLE Headquarters : agence d'agents IA (professeure uniquement, moteur dans Agence.gs)
+    if (data.action === "agence") {
+      requireTeacher_(authCtx);
+      if (typeof agenceAction_ !== "function") return jsonResponse({ ok: false, error: "Agence.gs n'est pas installé dans le projet Apps Script." });
+      return jsonResponse(agenceAction_(data));
+    }
 
     return jsonResponse({ ok: false, error: "action inconnue" });
   } catch (err) {
