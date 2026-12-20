@@ -39,7 +39,6 @@ const UI_ICONS = {
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
   trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4"/><path d="M12 13v4M8.5 21h7M9.5 17h5v4h-5z"/>',
-  building:'<path d="M4 21V5.5L12 3l8 2.5V21"/><path d="M2.5 21h19"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2M8 16h2M14 16h2"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'
 };
 function uiIcon(name, cls){
@@ -83,15 +82,6 @@ const NAV_MODEL = {
       {tab:'prog-pptx', label:'Mes PowerPoint pédagogiques'},
       {tab:'prog-suivi', label:'Suivi'},
       {tab:'prog-import', label:'Import'}]},
-    {id:'agence', label:'FLE Headquarters', icon:'building', badge:()=>typeof hqNbDecisions === 'function' ? hqNbDecisions() : 0, tabs:[
-      {tab:'hq-openspace', label:'Open space'},
-      {tab:'hq-tableau', label:'Tableau de bord'},
-      {tab:'hq-kanban', label:'Missions (Kanban)'},
-      {tab:'hq-validations', label:'Centre de validation', badge:()=>typeof hqNbDecisions === 'function' ? hqNbDecisions() : 0},
-      {tab:'hq-messagerie', label:'Messagerie'},
-      {tab:'hq-reunions', label:'Réunions'},
-      {tab:'hq-documents', label:'Documents'},
-      {tab:'hq-reglages', label:'Réglages'}]},
     {id:'finances', label:'Forfaits & paiements', icon:'wallet', tabs:[
       {tab:'finances', label:"Vue d'ensemble"},
       {tab:'forfait-nouveau', label:'Nouveau forfait'},

@@ -43,7 +43,6 @@ Plus aucun fichier ne redéfinit `render()` ou `renderSidebar()`.
 | `js/21-suivi-cours.js` | Réponses aux rappels : statut de confirmation, notifications temps réel, historique dans la fiche élève, bouton élève « Confirmer » |
 | `js/22-seances.js` | Source unique des séances (`SEANCES`, `seancesCharger`), statut unique (`seanceStatut`), priorités (`pilotage`), **fiche séance** (`seanceOuvrir`), onglets Agenda, À traiter, Historique, Disponibilités et Nouveau forfait |
 | `js/24-programme-fle.js` | Programme pédagogique FLE 2026-2027 : calendrier (année / mois / semaine), fiches et séances (parcours 1 à 4 séances, formats 15 / 20 / 30 min d'oral), bibliothèque filtrable, PowerPoint privés (Drive via Apps Script), suivi, import du paquet de contenus ; chargement des parcours élèves publiés. Voir `docs/PROGRAMME-FLE.md`. |
-| `js/25-agence-equipe.js`, `js/26-agence-hq.js`, `js/27-agence-openspace.js`, `css/agence.css` | **FLE Headquarters** : agence de 12 agents IA (open space, tableau de bord, Kanban, centre de validation, messagerie, réunions, documents, réglages). Moteur serveur : `apps-script/Agence.gs`. Voir `docs/AGENCE.md`. |
 
 ## Règles de conception
 
@@ -70,7 +69,6 @@ Aucune donnée existante n'est déplacée ni convertie. Revenir à la version pr
 | `annonces/{id}` | suppression autorisée à la professeure | professeure |
 | `programmeSemaines`, `programmeFiches`, `programmePptx`, `programmeSuivi` | calendrier, fiches avec corrigés, index des PowerPoint, attributions et notes | professeure (lecture professeure seule) |
 | `programmeEleve/{themeId}` | parcours d'exercices interactifs d'une semaine (JSON), `publie` | professeure ; lisible par les élèves seulement si `publie == true` |
-| `agence*` (config, agents, missions, documents, validations, fils, réunions, journal, coûts, stats, mémoire) | FLE Headquarters — détail dans `docs/AGENCE.md` §8 | moteur Apps Script ; professeure : messages, missions confiées, décisions, réglages (champs contrôlés) |
 
 ## Mise en ligne
 

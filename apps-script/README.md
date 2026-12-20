@@ -84,14 +84,3 @@ Nouvelles actions `doPost`, **toutes réservées à la professeure** (`requireTe
 2. Coller `Code.gs`, puis **Nouvelle version** du déploiement existant (l'URL ne change pas). Aucune nouvelle autorisation (scope Drive déjà présent).
 
 Détails : `docs/PROGRAMME-FLE.md`.
-
-## FLE Headquarters (agence d'agents IA) — 20/12/2026
-- Nouveau fichier **`Agence.gs`** : à ajouter au même projet comme second fichier de script, à côté de `Code.gs`. Ne pas le fusionner dans `Code.gs`.
-- `Code.gs` : nouvelle action `doPost` `agence`, réservée à la professeure (`requireTeacher_`).
-- Propriétés du script :
-  - `ANTHROPIC_API_KEY` : obligatoire pour que les agents travaillent ;
-  - `GITHUB_TOKEN` : facultatif, en lecture seule.
-- Fonctions à exécuter une fois, dans l'ordre : `agenceTesterCle`, puis `agenceInstaller`. L'installeur crée le déclencheur `agenceHorloge` toutes les 10 minutes ; l'agence démarre en pause.
-- Aucune nouvelle autorisation dans `appsscript.json`.
-
-Procédure complète, fonctionnement et retour en arrière : `docs/AGENCE.md`.
